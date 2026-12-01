@@ -1,0 +1,13 @@
+<h2>Editar Usuário</h2>
+
+<form action="/usuarios/<%= usuario.id %>/editar" method="POST">
+  <label>Nome:</label>
+  <input type="text" name="nome" value="<%= usuario.nome %>" maxlength="100" required>
+
+  <label>Nova senha:</label>
+  <input type="password" name="senha" minlength="6">
+  <small>Deixe em branco para manter a senha atual.</small>
+
+  <button type="submit">Salvar Alterações</button>
+  <a href="<%= usuarioLogado.eh_admin ? '/usuarios' : '/' %>">Cancelar</a>
+</form>

@@ -1,0 +1,15 @@
+<h2>Novo Usuário</h2>
+
+<form action="/usuarios/criar" method="POST">
+  <label>Nome:</label>
+  <input type="text" name="nome" maxlength="100" required>
+
+  <label>E-mail:</label>
+  <input type="email" name="email" maxlength="150" required>
+
+  <label>Senha:</label>
+  <input type="password" name="senha" minlength="6" required>
+
+  <button type="submit">Cadastrar Usuário</button>
+  <a href="/usuarios">Cancelar</a>
+</form>

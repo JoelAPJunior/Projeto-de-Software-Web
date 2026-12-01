@@ -3,6 +3,8 @@ import { Injectable, Inject, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { DATABASE_SOURCE } from '../config/constants/database-source';
 import { Tarefa } from './tarefa.entity';
+import { TarefaCategoriaService } from '../modules/tarefa-categoria/tarefa-categoria.service';
+import { TarefaDto } from './dto/tarefa.dto';
 
 @Injectable()
 export class TarefasService {
@@ -11,25 +13,29 @@ export class TarefasService {
   constructor(
     @Inject(DATABASE_SOURCE)
     private dataSource: DataSource,
+    private tarefaCategoriaService: TarefaCategoriaService,
   ) {
     this.tarefaRepository = this.dataSource.getRepository(Tarefa);
   }
 
-  async listar() {
-  const tarefas = await this.tarefaRepository.find({
-    order: {
-      id: 'DESC',
-    },
-  });
+  async listar(usuarioId: number) {
+  const tarefas = await this.tarefaRepository
+    .createQueryBuilder('tarefa')
+    .where('tarefa.usuario_id = :usuarioId', { usuarioId })
+    .orWhere(
+      `EXISTS (
+        SELECT 1 FROM participacoes_projeto
+        WHERE participacoes_projeto.projeto_id = tarefa.projeto_id
+          AND participacoes_projeto.usuario_id = :usuarioId
+      )`,
+      { usuarioId },
+    )
+    .orderBy('tarefa.id', 'DESC')
+    .getMany();
 
   for (const tarefa of tarefas) {
-    tarefa['categorias'] = await this.dataSource.query(
-      `SELECT categorias.nome
-       FROM categorias
-       INNER JOIN tarefas_categorias
-       ON categorias.id = tarefas_categorias.categoria_id
-       WHERE tarefas_categorias.tarefa_id = ?`,
-      [tarefa.id]
+    tarefa['categorias'] = await this.tarefaCategoriaService.listarNomesDaTarefa(
+      tarefa.id,
     );
   }
 
@@ -63,13 +69,10 @@ async listarCategorias() {
   );
 }
 async buscarCategoriasDaTarefa(id: number) {
-  return this.dataSource.query(
-    'SELECT categoria_id FROM tarefas_categorias WHERE tarefa_id = ?',
-    [id]
-  );
+  return this.tarefaCategoriaService.listarIdsDaTarefa(id);
 }
 
-async criar(dados: any) {
+async criar(dados: TarefaDto) {
   const tarefa = this.tarefaRepository.create({
     titulo: dados.titulo,
     descricao: dados.descricao || null,
@@ -77,29 +80,21 @@ async criar(dados: any) {
     status: dados.status,
     data_inicio: dados.data_inicio || null,
     data_entrega: dados.data_entrega || null,
-    projeto_id: Number(dados.projeto_id),
-    usuario_id: Number(dados.usuario_id),
+    projeto_id: dados.projeto_id,
+    usuario_id: dados.usuario_id,
   });
 
   const tarefaSalva = await this.tarefaRepository.save(tarefa);
 
-  const categorias = Array.isArray(dados.categorias)
-    ? dados.categorias
-    : dados.categorias
-      ? [dados.categorias]
-      : [];
-
-  for (const categoriaId of categorias) {
-    await this.dataSource.query(
-      'INSERT INTO tarefas_categorias (tarefa_id, categoria_id) VALUES (?, ?)',
-      [tarefaSalva.id, Number(categoriaId)]
-    );
-  }
+  await this.tarefaCategoriaService.substituir(
+    tarefaSalva.id,
+    dados.categorias,
+  );
 
   return tarefaSalva;
 }
 
-  async atualizar(id: number, dados: any) {
+  async atualizar(id: number, dados: TarefaDto) {
   const tarefa = await this.buscarPorId(id);
 
   tarefa.titulo = dados.titulo;
@@ -108,31 +103,12 @@ async criar(dados: any) {
   tarefa.status = dados.status;
   tarefa.data_inicio = dados.data_inicio || null;
   tarefa.data_entrega = dados.data_entrega || null;
-  tarefa.projeto_id = Number(dados.projeto_id);
-  if (!dados.usuario_id || isNaN(Number(dados.usuario_id))) {
-  throw new Error('Selecione um usuário válido.');
-}
-  tarefa.usuario_id = Number(dados.usuario_id);
+  tarefa.projeto_id = dados.projeto_id;
+  tarefa.usuario_id = dados.usuario_id;
 
   await this.tarefaRepository.save(tarefa);
 
-  await this.dataSource.query(
-    'DELETE FROM tarefas_categorias WHERE tarefa_id = ?',
-    [id]
-  );
-
-  const categorias = Array.isArray(dados.categorias)
-    ? dados.categorias
-    : dados.categorias
-      ? [dados.categorias]
-      : [];
-
-  for (const categoriaId of categorias) {
-    await this.dataSource.query(
-      'INSERT INTO tarefas_categorias (tarefa_id, categoria_id) VALUES (?, ?)',
-      [id, Number(categoriaId)]
-    );
-  }
+  await this.tarefaCategoriaService.substituir(id, dados.categorias);
 
   return tarefa;
 }

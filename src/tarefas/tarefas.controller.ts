@@ -5,11 +5,20 @@ import {
   Post,
   Body,
   Param,
+  ParseIntPipe,
+  Req,
   Render,
   Redirect,
 } from '@nestjs/common';
 import { ComentariosService } from '../comentarios/comentarios.service';
 import { TarefasService } from './tarefas.service';
+import { TarefaDto } from './dto/tarefa.dto';
+import type { Request } from 'express';
+import { UsuarioLogado } from '../auth/auth-session.store';
+
+interface RequestComUsuario extends Request {
+  usuarioLogado: UsuarioLogado;
+}
 
 @Controller('tarefas')
 export class TarefasController {
@@ -20,8 +29,10 @@ export class TarefasController {
 
 @Get()
 @Render('tarefas/listar')
-async listar() {
-  const tarefas = await this.tarefasService.listar();
+async listar(@Req() requisicao: RequestComUsuario) {
+  const tarefas = await this.tarefasService.listar(
+    requisicao.usuarioLogado.id,
+  );
 
   return {
     titulo: 'Gerenciar Tarefas',
@@ -46,24 +57,24 @@ async nova() {
 
   @Post('criar')
   @Redirect('/tarefas')
-  async criar(@Body() dados: any) {
+  async criar(@Body() dados: TarefaDto) {
     await this.tarefasService.criar(dados);
   }
 
 @Get(':id/editar')
 @Render('tarefas/editar')
-async editar(@Param('id') id: string) {
-  const tarefa = await this.tarefasService.buscarPorId(Number(id));
+async editar(@Param('id', ParseIntPipe) id: number) {
+  const tarefa = await this.tarefasService.buscarPorId(id);
 
   const projetos = await this.tarefasService.listarProjetos();
   const usuarios = await this.tarefasService.listarUsuarios();
   const categorias = await this.tarefasService.listarCategorias();
 
   const categoriasSelecionadas =
-    await this.tarefasService.buscarCategoriasDaTarefa(Number(id));
+    await this.tarefasService.buscarCategoriasDaTarefa(id);
 
   const comentarios =
-    await this.comentariosService.listarPorTarefa(Number(id));
+    await this.comentariosService.listarPorTarefa(id);
 
   return {
     titulo: 'Editar Tarefa',
@@ -78,15 +89,15 @@ async editar(@Param('id') id: string) {
   @Post(':id/editar')
   @Redirect('/tarefas')
   async atualizar(
-    @Param('id') id: string,
-    @Body() dados: any,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dados: TarefaDto,
   ) {
-    await this.tarefasService.atualizar(Number(id), dados);
+    await this.tarefasService.atualizar(id, dados);
   }
 
   @Post(':id/excluir')
   @Redirect('/tarefas')
-  async excluir(@Param('id') id: string) {
-    await this.tarefasService.excluir(Number(id));
+  async excluir(@Param('id', ParseIntPipe) id: number) {
+    await this.tarefasService.excluir(id);
   }
 }

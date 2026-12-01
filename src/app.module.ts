@@ -3,14 +3,16 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
 import { DatabaseModule } from './config/database/database.module';
-import { TarefasModule } from './tarefas/tarefas.module';
+import { TarefasModule } from './modules/tarefa/tarefa.module';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { ProjetosModule } from './projetos/projetos.module';
-import { CategoriasModule } from './categorias/categorias.module';
-import { ComentariosModule } from './comentarios/comentarios.module';
-import { ParticipacoesModule } from './participacoes/participacoes.module';
+import { ProjetosModule } from './modules/projeto/projeto.module';
+import { CategoriasModule } from './modules/categoria/categoria.module';
+import { ComentariosModule } from './modules/comentario/comentario.module';
+import { ParticipacoesModule } from './modules/participacao-projeto/participacao-projeto.module';
+import { UsuariosModule } from './modules/usuario/usuario.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -23,7 +25,8 @@ import { ParticipacoesModule } from './participacoes/participacoes.module';
     CategoriasModule,
     ComentariosModule,
     ParticipacoesModule,
-    
+    UsuariosModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -4,10 +4,13 @@ import {
   Post,
   Body,
   Param,
+  ParseIntPipe,
   Render,
   Redirect,
 } from '@nestjs/common';
 import { ParticipacoesService } from './participacoes.service';
+import { AdicionarParticipanteDto } from './dto/adicionar-participante.dto';
+import { AlterarPapelDto } from './dto/alterar-papel.dto';
 
 @Controller('projetos/:projetoId/participantes')
 export class ParticipacoesController {
@@ -15,8 +18,8 @@ export class ParticipacoesController {
 
   @Get()
   @Render('projetos/participantes')
-  async listar(@Param('projetoId') projetoId: string) {
-    const dados = await this.participacoesService.listarPorProjeto(Number(projetoId));
+  async listar(@Param('projetoId', ParseIntPipe) projetoId: number) {
+    const dados = await this.participacoesService.listarPorProjeto(projetoId);
 
     return {
       titulo: 'Participantes do Projeto',
@@ -27,22 +30,22 @@ export class ParticipacoesController {
   @Post('adicionar')
   @Redirect()
   async adicionar(
-    @Param('projetoId') projetoId: string,
-    @Body() dados: any,
+    @Param('projetoId', ParseIntPipe) projetoId: number,
+    @Body() dados: AdicionarParticipanteDto,
   ) {
-    await this.participacoesService.adicionar(Number(projetoId), dados);
+    await this.participacoesService.adicionar(projetoId, dados);
     return { url: `/projetos/${projetoId}/participantes` };
   }
 
   @Post(':usuarioId/papel')
   @Redirect()
   async alterarPapel(
-    @Param('projetoId') projetoId: string,
-    @Param('usuarioId') usuarioId: string,
-    @Body('papel') papel: string,
+    @Param('projetoId', ParseIntPipe) projetoId: number,
+    @Param('usuarioId', ParseIntPipe) usuarioId: number,
+    @Body() dados: AlterarPapelDto,
   ) {
     await this.participacoesService.alterarPapel(
-      Number(projetoId), Number(usuarioId), papel,
+      projetoId, usuarioId, dados.papel,
     );
     return { url: `/projetos/${projetoId}/participantes` };
   }
@@ -50,10 +53,10 @@ export class ParticipacoesController {
   @Post(':usuarioId/remover')
   @Redirect()
   async remover(
-    @Param('projetoId') projetoId: string,
-    @Param('usuarioId') usuarioId: string,
+    @Param('projetoId', ParseIntPipe) projetoId: number,
+    @Param('usuarioId', ParseIntPipe) usuarioId: number,
   ) {
-    await this.participacoesService.remover(Number(projetoId), Number(usuarioId));
+    await this.participacoesService.remover(projetoId, usuarioId);
     return { url: `/projetos/${projetoId}/participantes` };
   }
 }

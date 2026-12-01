@@ -1,10 +1,79 @@
 
-<section class="inicio">
-    <h2><%= titulo %></h2>
+<section class="painel-boas-vindas">
+  <div>
+    <p class="eyebrow">SEU ESPAÇO DE TRABALHO</p>
+    <h2>Olá, <%= usuarioLogado.nome %>!</h2>
     <p><%= mensagem %></p>
+  </div>
+  <a class="botao botao-claro" href="/tarefas/nova">+ Nova tarefa</a>
+</section>
 
-    <p>
-        Bem-vindo ao sistema de gerenciamento de projetos,
-        tarefas e colaboração.
-    </p>
+<section class="cartoes-resumo" aria-label="Resumo das tarefas">
+  <article class="cartao-resumo">
+    <span class="resumo-icone">▤</span>
+    <div><p>Tarefas no seu painel</p><strong><%= resumo.total %></strong></div>
+  </article>
+  <article class="cartao-resumo">
+    <span class="resumo-icone resumo-concluido">✓</span>
+    <div><p>Concluídas</p><strong><%= resumo.concluidas %></strong></div>
+  </article>
+  <article class="cartao-resumo">
+    <span class="resumo-icone resumo-atrasado">!</span>
+    <div><p>Com prazo vencido</p><strong><%= resumo.atrasadas %></strong></div>
+  </article>
+</section>
+
+<section class="secao-tarefas-painel">
+  <div class="titulo-secao">
+    <div>
+      <p class="eyebrow">ACOMPANHAMENTO</p>
+      <h2>Suas tarefas</h2>
+      <p class="muted">Tarefas atribuídas a você ou dos projetos em que participa.</p>
+    </div>
+    <a class="link-seta" href="/tarefas">Ver todas <span aria-hidden="true">→</span></a>
+  </div>
+
+  <% if (tarefas.length === 0) { %>
+    <div class="estado-vazio">
+      <span class="estado-vazio-icone">✓</span>
+      <h3>Nenhuma tarefa por aqui ainda</h3>
+      <p>Quando uma tarefa for atribuída a você ou a um dos seus projetos, ela aparecerá nesta lista.</p>
+      <a href="/tarefas/nova" class="botao botao-principal">Criar uma tarefa</a>
+    </div>
+  <% } else { %>
+    <div class="lista-tarefas-painel">
+      <% tarefas.forEach(tarefa => { %>
+        <article class="tarefa-painel <%= tarefa.situacao_prazo === 'atrasada' ? 'tarefa-vencida' : '' %>">
+          <div class="tarefa-principal">
+            <span class="ponto-status <%= tarefa.status === 'Concluida' ? 'ponto-concluido' : '' %>"></span>
+            <div>
+              <h3><%= tarefa.titulo %></h3>
+              <p><%= tarefa.projeto_nome || 'Sem projeto' %> <span class="separador">·</span> <%= tarefa.prioridade %></p>
+            </div>
+          </div>
+          <div class="tarefa-detalhes">
+            <span class="etiqueta-status"><%= tarefa.status === 'Concluida' ? 'Concluída' : tarefa.status %></span>
+            <% if (tarefa.situacao_prazo === 'atrasada') { %>
+              <span class="etiqueta-prazo prazo-atrasado">Vencida · <%= tarefa.data_entrega.split('-').reverse().join('/') %></span>
+            <% } else if (tarefa.situacao_prazo === 'proxima') { %>
+              <span class="etiqueta-prazo prazo-proximo">
+                <% if (Number(tarefa.dias_restantes) === 0) { %>
+                  Vence hoje
+                <% } else { %>
+                  Vence em <%= tarefa.dias_restantes %> dia(s)
+                <% } %>
+                · <%= tarefa.data_entrega.split('-').reverse().join('/') %>
+              </span>
+            <% } else if (tarefa.situacao_prazo === 'sem-prazo') { %>
+              <span class="etiqueta-prazo prazo-sem-data">Sem prazo</span>
+            <% } else if (tarefa.situacao_prazo === 'concluida') { %>
+              <span class="etiqueta-prazo prazo-concluido">Concluída</span>
+            <% } else { %>
+              <span class="etiqueta-prazo prazo-normal">Entrega: <%= tarefa.data_entrega.split('-').reverse().join('/') %></span>
+            <% } %>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
 </section>

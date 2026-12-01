@@ -4,11 +4,20 @@ import {
   Post,
   Body,
   Param,
+  ParseIntPipe,
   Render,
   Redirect,
+  Req,
 } from '@nestjs/common';
+import type { Request } from 'express';
+import { UsuarioLogado } from '../auth/auth-session.store';
 
 import { ProjetosService } from './projetos.service';
+import { ProjetoDto } from './dto/projeto.dto';
+
+interface RequestComUsuario extends Request {
+  usuarioLogado: UsuarioLogado;
+}
 
 @Controller('projetos')
 export class ProjetosController {
@@ -16,8 +25,10 @@ export class ProjetosController {
 
   @Get()
   @Render('projetos/listar')
-  async listar() {
-    const projetos = await this.projetosService.listar();
+  async listar(@Req() requisicao: RequestComUsuario) {
+    const projetos = await this.projetosService.listar(
+      requisicao.usuarioLogado.id,
+    );
 
     return {
       titulo: 'Gerenciar Projetos',
@@ -38,14 +49,14 @@ export class ProjetosController {
 
   @Post('criar')
   @Redirect('/projetos')
-  async criar(@Body() dados: any) {
+  async criar(@Body() dados: ProjetoDto) {
     await this.projetosService.criar(dados);
   }
 
   @Get(':id/editar')
   @Render('projetos/editar')
-  async editar(@Param('id') id: string) {
-    const projeto = await this.projetosService.buscarPorId(Number(id));
+  async editar(@Param('id', ParseIntPipe) id: number) {
+    const projeto = await this.projetosService.buscarPorId(id);
     const usuarios = await this.projetosService.listarUsuarios();
 
     return {
@@ -58,15 +69,15 @@ export class ProjetosController {
   @Post(':id/editar')
   @Redirect('/projetos')
   async atualizar(
-    @Param('id') id: string,
-    @Body() dados: any,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dados: ProjetoDto,
   ) {
-    await this.projetosService.atualizar(Number(id), dados);
+    await this.projetosService.atualizar(id, dados);
   }
 
   @Post(':id/excluir')
   @Redirect('/projetos')
-  async excluir(@Param('id') id: string) {
-    await this.projetosService.excluir(Number(id));
+  async excluir(@Param('id', ParseIntPipe) id: number) {
+    await this.projetosService.excluir(id);
   }
 }

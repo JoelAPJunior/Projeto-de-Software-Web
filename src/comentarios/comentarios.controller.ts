@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 
 import { ComentariosService } from './comentarios.service';
+import { CriarComentarioDto } from './dto/criar-comentario.dto';
 
 @Controller('comentarios')
 export class ComentariosController {
@@ -17,13 +18,9 @@ export class ComentariosController {
   @Redirect()
   async criar(
     @Param('tarefaId', ParseIntPipe) tarefaId: number,
-    @Body() dados: any,
+    @Body() dados: CriarComentarioDto,
   ) {
-    await this.comentariosService.criar({
-      texto: dados.texto,
-      tarefa_id: tarefaId,
-      usuario_id: dados.usuario_id,
-    });
+    await this.comentariosService.criar(tarefaId, dados);
 
     return {
       url: `/tarefas/${tarefaId}/editar`,

@@ -1,6 +1,7 @@
 import { Injectable, Inject, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { DATABASE_SOURCE } from '../config/constants/database-source';
+import { CriarComentarioDto } from './dto/criar-comentario.dto';
 
 @Injectable()
 export class ComentariosService {
@@ -21,9 +22,8 @@ export class ComentariosService {
     );
   }
 
-  async criar(dados: any) {
-    const tarefaId = Number(dados.tarefa_id);
-    const usuarioId = Number(dados.usuario_id);
+  async criar(tarefaId: number, dados: CriarComentarioDto) {
+    const usuarioId = dados.usuario_id;
 
     const tarefas = await this.dataSource.query(
       'SELECT id FROM tarefas WHERE id = ?',

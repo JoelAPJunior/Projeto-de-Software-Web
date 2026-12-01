@@ -1,0 +1,35 @@
+<h2>Gerenciamento de Usuários</h2>
+
+<a href="/usuarios/novo" class="botao">+ Novo Usuário</a>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nome</th>
+      <th>E-mail</th>
+      <th>Data de Cadastro</th>
+      <th>Ações</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% if (usuarios.length === 0) { %>
+      <tr><td colspan="5">Nenhum usuário cadastrado.</td></tr>
+    <% } %>
+
+    <% usuarios.forEach(usuario => { %>
+      <tr>
+        <td><%= usuario.id %></td>
+        <td><%= usuario.nome %></td>
+        <td><%= usuario.email %></td>
+        <td><%= usuario.data_cadastro ? new Date(usuario.data_cadastro).toLocaleDateString('pt-BR') : '-' %></td>
+        <td>
+          <a href="/usuarios/<%= usuario.id %>/editar">Editar</a>
+          <form action="/usuarios/<%= usuario.id %>/excluir" method="POST" style="display:inline" onsubmit="return confirm('Deseja realmente excluir este usuário?')">
+            <button type="submit">Excluir</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>

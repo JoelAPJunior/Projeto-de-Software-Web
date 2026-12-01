@@ -2,28 +2,41 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= typeof titulo !== 'undefined' ? titulo : 'EASY TASKS' %></title>
-    <link rel="stylesheet" href="/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10253f">
+  <title><%= typeof titulo !== 'undefined' ? titulo + ' | EASY TASKS' : 'EASY TASKS' %></title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <header>
-        <h1>EASY TASKS</h1>
-        <nav>
-            <a href="/">Início</a>
-            <a href="/projetos">Projetos</a>
-            <a href="/tarefas">Tarefas</a>
-            <a href="/categorias">Categorias</a>
-        </nav>
-    </header>
-
-    <main>
-        <%- body %>
-    </main>
-
-    <footer>
-        <p>EASY TASKS - Gerenciador de tarefas e projetos</p>
-    </footer>
+  <header class="cabecalho">
+    <div class="cabecalho-conteudo">
+      <a class="marca" href="/" aria-label="EASY TASKS, página inicial">
+        <span class="marca-icone">ET</span>
+        <span>EASY <strong>TASKS</strong></span>
+      </a>
+      <nav class="navegacao">
+        <% if (typeof usuarioLogado !== 'undefined' && usuarioLogado) { %>
+          <a href="/">Início</a>
+          <a href="/tarefas">Tarefas</a>
+          <a href="/projetos">Projetos</a>
+          <a href="/categorias">Categorias</a>
+          <% if (usuarioLogado.eh_admin) { %>
+            <a href="/usuarios">Usuários</a>
+          <% } %>
+          <a href="/usuarios/<%= usuarioLogado.id %>/editar" class="link-perfil">Editar perfil</a>
+          <span class="usuario-nav"><%= usuarioLogado.nome %></span>
+          <form action="/auth/sair" method="POST" class="form-sair">
+            <button type="submit" class="botao-sair">Sair</button>
+          </form>
+        <% } else { %>
+          <a href="/auth/login">Entrar</a>
+          <a href="/auth/registrar" class="link-cadastro">Criar conta</a>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+  <main class="conteudo-principal"><%- body %></main>
+  <footer class="rodape"><p>EASY TASKS <span>·</span> Organize seu trabalho com clareza.</p></footer>
 </body>
 </html>
