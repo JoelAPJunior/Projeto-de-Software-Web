@@ -1,0 +1,50 @@
+<h2>Participantes: <%= projeto.nome %></h2>
+
+<h3>Adicionar participante</h3>
+<% if (usuarios.length === 0) { %>
+  <p>Todos os usuários já participam deste projeto.</p>
+<% } else { %>
+  <form action="/projetos/<%= projeto.id %>/participantes/adicionar" method="POST">
+    <label>Usuário:</label>
+    <select name="usuario_id" required>
+      <option value="">Selecione um usuário</option>
+      <% usuarios.forEach(usuario => { %>
+        <option value="<%= usuario.id %>"><%= usuario.nome %></option>
+      <% }) %>
+    </select>
+
+    <label>Papel:</label>
+    <select name="papel" required>
+      <option value="Colaborador">Colaborador</option>
+      <option value="Administrador">Administrador</option>
+    </select>
+    <button type="submit">Adicionar</button>
+  </form>
+<% } %>
+
+<h3>Participantes cadastrados</h3>
+<% if (participantes.length === 0) { %>
+  <p>Este projeto ainda não tem participantes.</p>
+<% } %>
+
+<% participantes.forEach(participante => { %>
+  <div>
+    <strong><%= participante.usuario_nome %></strong>
+    <small>Entrou em <%= new Date(participante.data_entrada).toLocaleDateString('pt-BR') %></small>
+
+    <form action="/projetos/<%= projeto.id %>/participantes/<%= participante.usuario_id %>/papel" method="POST" style="display:inline">
+      <select name="papel" required>
+        <option value="Colaborador" <%= participante.papel === 'Colaborador' ? 'selected' : '' %>>Colaborador</option>
+        <option value="Administrador" <%= participante.papel === 'Administrador' ? 'selected' : '' %>>Administrador</option>
+      </select>
+      <button type="submit">Alterar papel</button>
+    </form>
+
+    <form action="/projetos/<%= projeto.id %>/participantes/<%= participante.usuario_id %>/remover" method="POST" style="display:inline" onsubmit="return confirm('Deseja remover este participante?')">
+      <button type="submit">Remover</button>
+    </form>
+  </div>
+  <hr>
+<% }) %>
+
+<a href="/projetos">Voltar aos projetos</a>

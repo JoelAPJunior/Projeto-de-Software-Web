@@ -1,0 +1,39 @@
+<h2>Novo Projeto</h2>
+
+<form action="/projetos/criar" method="POST">
+
+  <label>Nome do Projeto:</label>
+  <input type="text" name="nome" required>
+
+  <label>Descrição:</label>
+  <textarea name="descricao"></textarea>
+
+  <label>Data de Início:</label>
+  <input type="date" name="data_inicio">
+
+  <label>Data de Fim:</label>
+  <input type="date" name="data_fim">
+
+  <label>Status:</label>
+  <select name="status" required>
+    <option value="Planejamento">Planejamento</option>
+    <option value="Em andamento">Em andamento</option>
+    <option value="Concluido">Concluído</option>
+  </select>
+
+  <label>Responsável:</label>
+  <select name="usuario_id" required>
+    <option value="">Selecione um usuário</option>
+
+    <% usuarios.forEach(usuario => { %>
+      <option value="<%= usuario.id %>">
+        <%= usuario.nome %>
+      </option>
+    <% }) %>
+  </select>
+
+  <button type="submit">Cadastrar Projeto</button>
+
+  <a href="/projetos">Voltar</a>
+
+</form>

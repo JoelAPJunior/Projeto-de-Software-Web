@@ -1,0 +1,20 @@
+<h2>Editar Categoria</h2>
+
+<form action="/categorias/<%= categoria.id %>/editar" method="POST">
+
+  <label>Nome:</label>
+  <input
+    type="text"
+    name="nome"
+    value="<%= categoria.nome %>"
+    required
+  >
+
+  <label>Descrição:</label>
+  <textarea name="descricao"><%= categoria.descricao || '' %></textarea>
+
+  <button type="submit">Salvar Alterações</button>
+
+  <a href="/categorias">Voltar</a>
+
+</form>

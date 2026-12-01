@@ -1,0 +1,61 @@
+<h2>Editar Projeto</h2>
+
+<form action="/projetos/<%= projeto.id %>/editar" method="POST">
+
+  <label>Nome do Projeto:</label>
+  <input
+    type="text"
+    name="nome"
+    value="<%= projeto.nome %>"
+    required
+  >
+
+  <label>Descrição:</label>
+  <textarea name="descricao"><%= projeto.descricao || '' %></textarea>
+
+  <label>Data de Início:</label>
+  <input
+    type="date"
+    name="data_inicio"
+    value="<%= projeto.data_inicio ? String(projeto.data_inicio).substring(0, 10) : '' %>"
+  >
+
+  <label>Data de Fim:</label>
+  <input
+    type="date"
+    name="data_fim"
+    value="<%= projeto.data_fim ? String(projeto.data_fim).substring(0, 10) : '' %>"
+  >
+
+  <label>Status:</label>
+  <select name="status" required>
+    <option value="Planejamento" <%= projeto.status === 'Planejamento' ? 'selected' : '' %>>
+      Planejamento
+    </option>
+
+    <option value="Em andamento" <%= projeto.status === 'Em andamento' ? 'selected' : '' %>>
+      Em andamento
+    </option>
+
+    <option value="Concluido" <%= projeto.status === 'Concluido' ? 'selected' : '' %>>
+      Concluído
+    </option>
+  </select>
+
+  <label>Responsável:</label>
+  <select name="usuario_id" required>
+    <% usuarios.forEach(usuario => { %>
+      <option
+        value="<%= usuario.id %>"
+        <%= projeto.usuario_id == usuario.id ? 'selected' : '' %>
+      >
+        <%= usuario.nome %>
+      </option>
+    <% }) %>
+  </select>
+
+  <button type="submit">Salvar Alterações</button>
+
+  <a href="/projetos">Voltar</a>
+
+</form>

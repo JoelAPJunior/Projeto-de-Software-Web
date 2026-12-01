@@ -1,0 +1,44 @@
+<h2>Gerenciamento de Categorias</h2>
+
+<a href="/categorias/nova" class="botao">
+  + Nova Categoria
+</a>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nome</th>
+      <th>Descrição</th>
+      <th>Ações</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% if (categorias.length === 0) { %>
+      <tr>
+        <td colspan="4">Nenhuma categoria cadastrada.</td>
+      </tr>
+    <% } %>
+
+    <% categorias.forEach(categoria => { %>
+      <tr>
+        <td><%= categoria.id %></td>
+        <td><%= categoria.nome %></td>
+        <td><%= categoria.descricao || '-' %></td>
+        <td>
+          <a href="/categorias/<%= categoria.id %>/editar">Editar</a>
+
+          <form
+            action="/categorias/<%= categoria.id %>/excluir"
+            method="POST"
+            style="display:inline"
+            onsubmit="return confirm('Deseja excluir esta categoria?')"
+          >
+            <button type="submit">Excluir</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>

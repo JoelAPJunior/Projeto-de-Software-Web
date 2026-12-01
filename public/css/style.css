@@ -42,3 +42,80 @@ footer {
     text-align: center;
     color: #666;
 }
+
+h2 {
+  margin-bottom: 25px;
+}
+
+.botao {
+  display: inline-block;
+  background: #198754;
+  color: white;
+  padding: 10px 15px;
+  text-decoration: none;
+  border-radius: 5px;
+  margin-bottom: 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  margin-top: 20px;
+}
+
+th, td {
+  padding: 12px;
+  border: 1px solid #ddd;
+  text-align: left;
+}
+
+th {
+  background: #343a40;
+  color: white;
+}
+
+form label {
+  display: block;
+  margin-top: 15px;
+  margin-bottom: 5px;
+}
+
+form input,
+form textarea,
+form select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+
+form button {
+  margin-top: 20px;
+  background: #0d6efd;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+td form button {
+  margin-top: 0;
+  background: #dc3545;
+}
+.comentario {
+  background: #f5f5f5;
+  padding: 15px;
+  margin-top: 10px;
+  border-radius: 6px;
+}
+
+.comentario p {
+  margin: 10px 0;
+}
+
+.comentario small {
+  color: #666;
+}

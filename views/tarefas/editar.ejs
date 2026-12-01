@@ -1,0 +1,152 @@
+
+<h2>Editar Tarefa</h2>
+
+<form action="/tarefas/<%= tarefa.id %>/editar" method="POST">
+
+  <label>Título da tarefa:</label>
+  <input
+    type="text"
+    name="titulo"
+    value="<%= tarefa.titulo %>"
+    required
+  >
+
+  <label>Descrição:</label>
+  <textarea name="descricao"><%= tarefa.descricao || '' %></textarea>
+
+  <label>Prioridade:</label>
+  <select name="prioridade" required>
+    <option value="Baixa" <%= tarefa.prioridade === 'Baixa' ? 'selected' : '' %>>Baixa</option>
+    <option value="Media" <%= tarefa.prioridade === 'Media' ? 'selected' : '' %>>Média</option>
+    <option value="Alta" <%= tarefa.prioridade === 'Alta' ? 'selected' : '' %>>Alta</option>
+  </select>
+
+  <label>Status:</label>
+  <select name="status" required>
+    <option value="Pendente" <%= tarefa.status === 'Pendente' ? 'selected' : '' %>>Pendente</option>
+    <option value="Em andamento" <%= tarefa.status === 'Em andamento' ? 'selected' : '' %>>Em andamento</option>
+    <option value="Concluida" <%= tarefa.status === 'Concluida' ? 'selected' : '' %>>Concluída</option>
+  </select>
+
+  <label>Data de início:</label>
+  <input
+    type="date"
+    name="data_inicio"
+    value="<%= tarefa.data_inicio ? String(tarefa.data_inicio).substring(0, 10) : '' %>"
+  >
+
+  <label>Data de entrega:</label>
+  <input
+    type="date"
+    name="data_entrega"
+    value="<%= tarefa.data_entrega ? String(tarefa.data_entrega).substring(0, 10) : '' %>"
+  >
+
+  <label>Projeto:</label>
+  <select name="projeto_id" required>
+    <% projetos.forEach(projeto => { %>
+      <option
+        value="<%= projeto.id %>"
+        <%= tarefa.projeto_id == projeto.id ? 'selected' : '' %>
+      >
+        <%= projeto.nome %>
+      </option>
+    <% }) %>
+  </select>
+
+  <label>Responsável:</label>
+  <select name="usuario_id" required>
+    <option value="">Selecione um usuário</option>
+
+    <% usuarios.forEach(usuario => { %>
+      <option
+        value="<%= usuario.id %>"
+        <%= tarefa.usuario_id == usuario.id ? 'selected' : '' %>
+      >
+        <%= usuario.nome %>
+      </option>
+    <% }) %>
+  </select>
+
+  <label>Categorias:</label>
+  <select name="categorias" multiple size="4">
+    <% categorias.forEach(categoria => { %>
+      <option
+        value="<%= categoria.id %>"
+        <%= categoriasSelecionadas.some(item => item.categoria_id == categoria.id) ? 'selected' : '' %>
+      >
+        <%= categoria.nome %>
+      </option>
+    <% }) %>
+  </select>
+
+  <small>Segure Ctrl para selecionar várias categorias.</small>
+
+  <br><br>
+
+  <button type="submit">Salvar Alterações</button>
+  <a href="/tarefas">Cancelar</a>
+
+</form>
+
+<hr>
+
+<h2>Comentários da Tarefa</h2>
+
+<form
+  action="/comentarios/tarefas/<%= tarefa.id %>/criar"
+  method="POST"
+>
+  <label>Comentário:</label>
+
+  <textarea
+    name="texto"
+    placeholder="Escreva um comentário..."
+    required
+  ></textarea>
+
+  <label>Usuário:</label>
+
+  <select name="usuario_id" required>
+    <option value="">Selecione um usuário</option>
+
+    <% usuarios.forEach(usuario => { %>
+      <option value="<%= usuario.id %>">
+        <%= usuario.nome %>
+      </option>
+    <% }) %>
+  </select>
+
+  <button type="submit">Adicionar Comentário</button>
+</form>
+
+<hr>
+
+<h3>Comentários registrados</h3>
+
+<% if (comentarios.length === 0) { %>
+  <p>Nenhum comentário registrado nesta tarefa.</p>
+<% } %>
+
+<% comentarios.forEach(comentario => { %>
+  <div class="comentario">
+    <strong><%= comentario.usuario_nome %></strong>
+
+    <p><%= comentario.texto %></p>
+
+    <small>
+      <%= new Date(comentario.data_criacao).toLocaleString('pt-BR') %>
+    </small>
+
+    <form
+      action="/comentarios/<%= comentario.id %>/excluir/<%= tarefa.id %>"
+      method="POST"
+      style="display:inline"
+      onsubmit="return confirm('Deseja excluir este comentário?')"
+    >
+      <button type="submit">Excluir</button>
+    </form>
+  </div>
+
+  <hr>
+<% }) %>
